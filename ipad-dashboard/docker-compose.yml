@@ -1,0 +1,14 @@
+services:
+  dashboard:
+    image: node:22-alpine
+    container_name: ipad-dashboard
+    working_dir: /app
+    command: node server.js
+    restart: unless-stopped
+    ports:
+      - "8750:8750"
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - ./:/app

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>우리집</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="top">
+  <div><div id="time"></div><div id="date"></div></div>
+  <div class="weather"><div id="place"></div><div id="temp"></div><div id="sky"></div></div>
+</div>
+<div id="dday"></div>
+<div id="buttons"></div>
+<div id="msg"></div>
+<a class="setup-link" href="/setup">설정</a>
+<script src="/common.js"></script>
+<script>
+var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+// D-day: [이름, 연, 월, 일] — 원하는 날짜로 바꾸세요.
+var DDAYS = [['새해', 2027, 1, 1]];
+
+function tick() {
+  var d = new Date();
+  $('time').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  $('date').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()] + '요일';
+  var today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  $('dday').textContent = '';
+  DDAYS.forEach(function (x) {
+    var n = Math.round((new Date(x[1], x[2] - 1, x[3]) - today) / 86400000);
+    if (n >= 0) $('dday').appendChild(el('span', '', x[0] + (n ? ' D-' + n : ' D-DAY')));
+  });
+}
+
+function sky(code) {
+  if (code === 0) return '맑음';
+  if (code <= 2) return '구름 조금';
+  if (code === 3) return '흐림';
+  if (code <= 48) return '안개';
+  if (code <= 67) return '비';
+  if (code <= 77) return '눈';
+  if (code <= 82) return '소나기';
+  if (code <= 86) return '눈';
+  return '뇌우';
+}
+
+function loadWeather() {
+  api('GET', '/api/weather').then(function (w) {
+    $('place').textContent = w.place;
+    $('temp').textContent = Math.round(w.temp) + '°';
+    $('sky').textContent = sky(w.code) + ' · ' + Math.round(w.min) + '° / ' + Math.round(w.max) + '° · 강수 ' + w.rain + '%';
+  }).catch(showError);
+}
+
+function showError(e) { $('msg').textContent = e.message; }
+
+var busy = false;
+function paint(node, b) {
+  node.className = b.on ? 'on' : '';
+  node.textContent = b.name;
+  node.appendChild(el('small', '', b.type === 'scene' ? '실행' : b.on === null ? '상태 확인 불가' : b.on ? '켜짐' : '꺼짐'));
+}
+
+function loadButtons() {
+  if (busy) return;
+  api('GET', '/api/buttons').then(function (list) {
+    if (busy) return;
+    $('buttons').textContent = '';
+    $('msg').textContent = '';
+    list.forEach(function (b) {
+      var node = el('button');
+      paint(node, b);
+      node.onclick = function () {
+        if (b.confirm && !confirm(b.name + ' 실행할까요?')) return;
+        busy = true;
+        node.disabled = true;
+        $('msg').textContent = '';
+        api('POST', '/api/press', { id: b.id }).then(function (r) {
+          if (b.type === 'device') b.on = r.on;
+          paint(node, b);
+        }).catch(showError).then(function () {
+          node.disabled = false;
+          busy = false;
+        });
+      };
+      $('buttons').appendChild(node);
+    });
+  }).catch(showError);
+}
+
+tick();
+setInterval(tick, 1000);
+loadWeather();
+setInterval(loadWeather, 10 * 60 * 1000);
+loadButtons();
+setInterval(loadButtons, 60 * 1000);
+</script>
+</body>
+</html>
