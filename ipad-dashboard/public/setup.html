@@ -10,12 +10,9 @@
 <body>
 <div class="setup">
   <p><a href="/">← 대시보드</a></p>
-  <h2>1. 스마트싱스 연결</h2>
-  <p id="state"></p>
-  <p><a id="auth" target="_blank" rel="noopener">삼성 계정으로 승인하기</a></p>
-  <p>승인하면 "연결할 수 없음" 화면이 나와도 정상이에요. 그 화면의 <b>주소창 전체</b>를 복사해 붙여넣으세요.</p>
-  <input type="text" id="code" placeholder="https://localhost/callback?code=...">
-  <button id="connect">연결</button>
+  <h2>1. 삼성 계정 로그인</h2>
+  <p><a id="login" target="_blank" rel="noopener">로그인 화면 열기</a> (PC에서 하세요)</p>
+  <p>아이디는 <b>admin</b>, 비밀번호는 .env 파일의 BRIDGE_PASSWORD 입니다.</p>
   <h2>2. 버튼 고르기</h2>
   <button id="load">기기·장면 불러오기</button>
   <div id="list"></div>
@@ -31,19 +28,10 @@ function showError(e) { $('msg').textContent = e.message; }
 function refreshState() {
   return api('GET', '/api/setup').then(function (s) {
     saved = s.buttons;
-    $('state').textContent = !s.configured ? 'ST_CLIENT_ID / ST_CLIENT_SECRET 설정이 필요해요.'
-      : s.connected ? '연결됨' : '아직 연결되지 않았어요.';
-    $('auth').href = s.authUrl;
   }).catch(showError);
 }
 
-$('connect').onclick = function () {
-  api('POST', '/api/connect', { code: $('code').value }).then(function () {
-    $('msg').textContent = '연결했어요.';
-    $('code').value = '';
-    return refreshState();
-  }).catch(showError);
-};
+$('login').href = 'http://' + location.hostname + ':8099/';
 
 function check(text, on) {
   var label = el('label');

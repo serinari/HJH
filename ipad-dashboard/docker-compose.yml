@@ -1,4 +1,17 @@
 services:
+  bridge:
+    build: ./bridge
+    container_name: ipad-st-bridge
+    hostname: ipad-st-bridge
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      BRIDGE_PASSWORD: ${BRIDGE_PASSWORD}
+    ports:
+      - "8099:8099"
+    volumes:
+      - bridge-data:/data
+
   dashboard:
     image: node:22-alpine
     container_name: ipad-dashboard
@@ -7,8 +20,14 @@ services:
     restart: unless-stopped
     ports:
       - "8750:8750"
-    env_file: .env
     environment:
+      DASHBOARD_PIN: ${DASHBOARD_PIN}
+      WEATHER_LAT: ${WEATHER_LAT:-37.38}
+      WEATHER_LON: ${WEATHER_LON:-126.80}
+      WEATHER_PLACE: ${WEATHER_PLACE:-시흥시}
       DATA_DIR: /app/data
     volumes:
       - ./:/app
+
+volumes:
+  bridge-data:
