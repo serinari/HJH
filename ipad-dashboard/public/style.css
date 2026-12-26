@@ -1,84 +1,73 @@
-/* 종이 일력. iOS 12 Safari: flex gap, clamp(), :is() 사용 안 함 */
+/* 플립 시계. iOS 12 Safari: flex gap, clamp(), :is() 사용 안 함 */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
-body { background: #eeeae0; color: #1d1b17;
-  font-family: "Gowun Batang", "Apple SD Gothic Neo", serif; -webkit-font-smoothing: antialiased; }
+body { background: #1b1816 radial-gradient(circle at 50% 30%, #3a332c, #14110f) fixed; color: #eee6d6;
+  font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
-.page { display: flex; height: 100%; padding: 28px 36px; }
+.page { display: flex; flex-direction: column; height: 100%; padding: 44px 68px 14px; }
 
-/* 왼쪽: 일력 */
-.day { display: flex; flex-direction: column; width: 37%; padding-right: 32px; border-right: 1px solid #1d1b17; }
-.month { display: flex; justify-content: space-between; align-items: baseline;
-  padding-bottom: 10px; border-bottom: 5px solid #1d1b17; font-size: 24px; font-weight: 700; }
-.month span:last-child { font-size: 16px; font-weight: 400; letter-spacing: .2em; }
-#num { font-family: "Bodoni Moda", "Didot", serif; font-size: 250px; font-weight: 500; line-height: 1.1;
-  letter-spacing: -.04em; text-align: center; margin-top: 24px; }
-#weekday { text-align: center; font-size: 30px; letter-spacing: .5em; text-indent: .5em; }
-.sun #num, .sun #weekday { color: #c63a22; }
-.sat #num, .sat #weekday { color: #23508c; }
-#dday { margin-top: auto; }
-#dday div { display: flex; justify-content: space-between; align-items: baseline;
-  padding: 10px 0 0; border-top: 1px solid rgba(29,27,23,.3); margin-top: 10px; font-size: 19px; }
-#dday b { font-family: "Bodoni Moda", "Didot", serif; font-weight: 500; font-size: 24px; color: #c63a22; }
+/* 시계 */
+#time { display: flex; justify-content: space-between; }
+.flap { position: relative; width: 22.5%; height: 290px; border-radius: 14px; text-align: center; overflow: hidden;
+  background: linear-gradient(#2b2a29 50%, #232221 50%); box-shadow: 0 14px 24px rgba(0,0,0,.6);
+  font: 600 220px/286px Oswald, "Avenir Next Condensed", sans-serif; }
+.flap:nth-child(2) { margin-right: 3%; }
+.flap:after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: #0b0a09; }
+.flap span { display: block; }
+.flap.turn span { animation: turn .35s ease-out; }
+@keyframes turn { from { transform: scaleY(.05); } to { transform: scaleY(1); } }
 
-/* 오른쪽 */
-.main { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-left: 32px; }
-.now { display: flex; justify-content: space-between; align-items: flex-end;
-  padding-bottom: 18px; border-bottom: 1px solid #1d1b17; }
-#time { font-family: "Bodoni Moda", "Didot", serif; font-size: 118px; line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums; }
-.weather { text-align: right; line-height: 1.5; padding-bottom: 8px; }
-#place { font-size: 15px; letter-spacing: .15em; }
-#temp { font-family: "Bodoni Moda", "Didot", serif; font-size: 48px; line-height: 1.2; }
-.forecast { display: flex; border-bottom: 1px solid #1d1b17; }
-.forecast div { flex: 1; padding: 12px 0; text-align: center; font-size: 19px; border-left: 1px solid rgba(29,27,23,.25); }
-.forecast div:first-child { border-left: 0; }
-.forecast small { display: block; font-size: 13px; opacity: .55; margin-bottom: 2px; }
+/* 날짜, 날씨 */
+.info { display: flex; justify-content: space-between; margin-top: 30px; }
+.info > div:last-child { text-align: right; }
+.big { font-size: 30px; min-height: 45px; }
+.small { font-size: 18px; color: #a89d8c; margin-top: 6px; min-height: 27px; }
+.sun #date { color: #e8735a; }
+.sat #date { color: #8fb0e0; }
+#dday span { margin-right: 20px; }
 
-/* 스위치 */
+/* 버튼 */
 #buttons { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 88px; align-content: start; grid-column-gap: 28px; margin-top: 8px; }
-#buttons button { display: flex; align-items: center; text-align: left; font-size: 24px;
-  border-bottom: 1px solid rgba(29,27,23,.3); }
-#buttons button:active { background: rgba(29,27,23,.07); }
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 112px; grid-gap: 12px;
+  align-content: end; margin-top: 24px; }
+#buttons button { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  text-align: left; padding: 20px 20px 16px; border: 1px solid #5a5147; border-radius: 12px; min-width: 0; }
+#buttons button:active { background: rgba(238,230,214,.12); }
 #buttons button:disabled { opacity: .4; }
-#buttons .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#buttons .state { font-size: 14px; opacity: .5; margin-right: 12px; }
-#buttons .mark { width: 22px; height: 22px; border: 1.5px solid #1d1b17; border-radius: 50%; }
-#buttons .on .mark { border-color: #c63a22; background: #c63a22; }
-#buttons .on .state { color: #c63a22; opacity: 1; font-weight: 700; }
-#buttons .scene .mark { border: 0; border-radius: 0; font-size: 22px; line-height: 20px; text-align: center; }
+#buttons .lamp { width: 44px; height: 6px; border-radius: 3px; background: #5a5147; }
+#buttons .scene .lamp { width: auto; height: auto; background: none; font-size: 20px; line-height: 12px; color: #a89d8c; }
+#buttons .label { display: flex; justify-content: space-between; align-items: baseline; width: 100%; }
+#buttons .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 23px; font-weight: 500; }
+#buttons .state { font-size: 13px; opacity: .55; margin-left: 8px; white-space: nowrap; }
+#buttons .on { background: #eee6d6; border-color: #eee6d6; color: #1b1714; }
+#buttons .on .lamp { background: #e07a2f; }
 
-.foot { display: flex; justify-content: space-between; min-height: 22px; font-size: 14px; }
-#msg { color: #c63a22; }
+.foot { display: flex; justify-content: space-between; min-height: 28px; padding-top: 8px; font-size: 14px; }
+#msg { color: #ff9a7a; }
 .foot a { opacity: .4; text-decoration: none; }
 
 /* 밤(22~07시): 눈부심 줄이기 */
-.night { background: #161512; color: #8f897c; }
-.night .day, .night .month, .night .now, .night .forecast { border-color: #55514a; }
-.night .forecast div, .night #dday div, .night #buttons button { border-color: #35322d; }
-.night #buttons .mark { border-color: #8f897c; }
-.night #buttons .on .mark { border-color: #a8432f; background: #a8432f; }
-.night.sun #num, .night.sun #weekday { color: #a8432f; }
-.night.sat #num, .night.sat #weekday { color: #54749f; }
+.night { background: #0c0b0a; color: #8a8275; }
+.night .flap { background: #171615; box-shadow: none; }
+.night .small { color: #6f675b; }
+.night.sun #date { color: #a85646; }
+.night.sat #date { color: #66809f; }
+.night #buttons button { border-color: #302c27; }
+.night #buttons .on { background: #5c564b; border-color: #5c564b; color: #f3ecdd; }
 
 /* 설정 화면 */
 .setup { max-width: 640px; margin: 0 auto; padding: 36px 24px; font-size: 17px; line-height: 1.7; }
-.setup h2 { font-size: 22px; margin: 36px 0 12px; padding-bottom: 8px; border-bottom: 3px solid #1d1b17; }
-.setup input[type=text] { width: 100%; margin-top: 12px; padding: 10px 0; font-size: 17px;
-  background: none; border: 0; border-bottom: 1px solid #1d1b17; border-radius: 0; }
-.setup > button { margin: 14px 0; padding: 10px 24px; font-size: 17px; border: 1px solid #1d1b17; }
-.row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(29,27,23,.3); }
+.setup h2 { font-size: 22px; font-weight: 500; margin: 36px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #5a5147; }
+.setup input[type=text] { width: 100%; margin-top: 12px; padding: 12px; font-size: 17px; color: inherit;
+  background: #232221; border: 1px solid #5a5147; border-radius: 8px; }
+.setup > button { margin: 14px 0; padding: 10px 24px; font-size: 17px; border: 1px solid #a89d8c; border-radius: 8px; }
+.row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #3a352f; }
 
 /* 세로 화면 */
 @media (orientation: portrait) {
-  .page { flex-direction: column; }
-  .day { width: auto; padding: 0 0 16px; border-right: 0; }
-  #num { font-size: 180px; margin-top: 0; }
-  #dday { margin-top: 8px; }
-  .main { padding: 0; min-height: 0; }
+  .page { padding: 40px 36px 14px; }
+  .flap { height: 240px; font-size: 170px; line-height: 236px; }
+  #buttons { grid-template-columns: repeat(3, 1fr); }
 }
-.night .forecast small, .night #buttons .state { opacity: .85; }
-.night .foot a { opacity: .7; }
