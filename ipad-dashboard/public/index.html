@@ -4,19 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>우리집</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="top">
-  <div><div id="time"></div><div id="date"></div></div>
-  <div class="weather"><div id="place"></div><div id="temp"></div><div id="sky"></div></div>
+<div class="page">
+  <div class="day">
+    <div class="month"><span id="month"></span><span id="year"></span></div>
+    <div id="num"></div>
+    <div id="weekday"></div>
+    <div id="dday"></div>
+  </div>
+  <div class="main">
+    <div class="now">
+      <div id="time"></div>
+      <div class="weather"><div id="place"></div><div id="temp"></div><div id="sky"></div></div>
+    </div>
+    <div class="forecast">
+      <div><small>최저</small><span id="min">–</span></div>
+      <div><small>최고</small><span id="max">–</span></div>
+      <div><small>강수 확률</small><span id="rain">–</span></div>
+    </div>
+    <div id="buttons"></div>
+    <div class="foot"><span id="msg"></span><a href="/setup">설정</a></div>
+  </div>
 </div>
-<div id="dday"></div>
-<div id="buttons"></div>
-<div id="msg"></div>
-<a class="setup-link" href="/setup">설정</a>
 <script src="/common.js"></script>
 <script>
 var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -28,12 +42,21 @@ var DDAYS = [['새해', 2027, 1, 1]];
 function tick() {
   var d = new Date();
   $('time').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  $('date').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()] + '요일';
+  $('month').textContent = (d.getMonth() + 1) + '월';
+  $('year').textContent = d.getFullYear();
+  $('num').textContent = d.getDate();
+  $('weekday').textContent = DAYS[d.getDay()] + '요일';
+  var night = d.getHours() >= 22 || d.getHours() < 7;
+  document.body.className = (night ? 'night ' : '') + (d.getDay() === 0 ? 'sun' : d.getDay() === 6 ? 'sat' : '');
   var today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   $('dday').textContent = '';
   DDAYS.forEach(function (x) {
     var n = Math.round((new Date(x[1], x[2] - 1, x[3]) - today) / 86400000);
-    if (n >= 0) $('dday').appendChild(el('span', '', x[0] + (n ? ' D-' + n : ' D-DAY')));
+    if (n < 0) return;
+    var row = el('div');
+    row.appendChild(el('span', '', x[0]));
+    row.appendChild(el('b', '', n ? 'D-' + n : 'D-DAY'));
+    $('dday').appendChild(row);
   });
 }
 
@@ -53,7 +76,10 @@ function loadWeather() {
   api('GET', '/api/weather').then(function (w) {
     $('place').textContent = w.place;
     $('temp').textContent = Math.round(w.temp) + '°';
-    $('sky').textContent = sky(w.code) + ' · ' + Math.round(w.min) + '° / ' + Math.round(w.max) + '° · 강수 ' + w.rain + '%';
+    $('sky').textContent = sky(w.code);
+    $('min').textContent = Math.round(w.min) + '°';
+    $('max').textContent = Math.round(w.max) + '°';
+    $('rain').textContent = w.rain + '%';
   }).catch(showError);
 }
 
@@ -61,9 +87,12 @@ function showError(e) { $('msg').textContent = e.message; }
 
 var busy = false;
 function paint(node, b) {
-  node.className = b.on ? 'on' : '';
-  node.textContent = b.name;
-  node.appendChild(el('small', '', b.type === 'scene' ? '실행' : b.on === null ? '상태 확인 불가' : b.on ? '켜짐' : '꺼짐'));
+  var scene = b.type === 'scene';
+  node.className = scene ? 'scene' : b.on ? 'on' : '';
+  node.textContent = '';
+  node.appendChild(el('span', 'name', b.name));
+  node.appendChild(el('span', 'state', scene ? '' : b.on === null ? '확인 불가' : b.on ? '켜짐' : '꺼짐'));
+  node.appendChild(el('span', 'mark', scene ? '→' : ''));
 }
 
 function loadButtons() {
